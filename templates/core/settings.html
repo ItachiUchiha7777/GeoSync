@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block eyebrow %}Account & system{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+    <i data-lucide="layout-dashboard" class="h-4 w-4 text-slate-500"></i>Dashboard
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="grid gap-6 xl:grid-cols-3">
+    <div class="space-y-6 xl:col-span-2">
+      <!-- Profile -->
+      <section class="rounded-2xl border border-slate-200 bg-white shadow-card">
+        <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><i data-lucide="user-round" class="h-4 w-4"></i></span>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-800">Profile information</h2>
+            <p class="text-[11px] text-slate-400">How your name appears across the workspace</p>
+          </div>
+        </div>
+        <form method="post" class="p-5">
+          {% csrf_token %}
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="{{ profile_form.first_name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">First name</label>
+              {{ profile_form.first_name }}
+              {% if profile_form.first_name.errors %}{% for error in profile_form.first_name.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+            </div>
+            <div>
+              <label for="{{ profile_form.last_name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Last name</label>
+              {{ profile_form.last_name }}
+              {% if profile_form.last_name.errors %}{% for error in profile_form.last_name.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+            </div>
+            <div class="sm:col-span-2">
+              <label for="{{ profile_form.email.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Email address</label>
+              {{ profile_form.email }}
+              {% if profile_form.email.errors %}{% for error in profile_form.email.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700">Username</label>
+              <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                <span class="font-mono text-sm text-slate-600">{{ user.username }}</span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-200"><i data-lucide="lock" class="h-2.5 w-2.5"></i>Read-only</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-slate-400">Usernames are managed by the system administrator.</p>
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end border-t border-slate-100 pt-5">
+            <button type="submit" name="update_profile" value="1" class="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/10 transition hover:bg-brand-700">
+              <i data-lucide="save" class="h-4 w-4"></i>Save profile
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Password -->
+      <section class="rounded-2xl border border-slate-200 bg-white shadow-card">
+        <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i data-lucide="lock-keyhole" class="h-4 w-4"></i></span>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-800">Change password</h2>
+            <p class="text-[11px] text-slate-400">Keep your account secure with a strong password</p>
+          </div>
+        </div>
+        <form method="post" class="p-5">
+          {% csrf_token %}
+          {% if password_form.errors %}
+            <div class="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-700">
+              <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+              <div>Please correct the password fields highlighted below.</div>
+            </div>
+          {% endif %}
+          <div class="space-y-5">
+            <div>
+              <label for="{{ password_form.old_password.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Current password</label>
+              {{ password_form.old_password }}
+              {% if password_form.old_password.errors %}{% for error in password_form.old_password.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="{{ password_form.new_password1.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">New password</label>
+                {{ password_form.new_password1 }}
+                {% if password_form.new_password1.errors %}{% for error in password_form.new_password1.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+              </div>
+              <div>
+                <label for="{{ password_form.new_password2.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Confirm new password</label>
+                {{ password_form.new_password2 }}
+                {% if password_form.new_password2.errors %}{% for error in password_form.new_password2.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-3.5 py-3 text-[11px] leading-5 text-slate-500 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-0.5">
+              <p class="mb-1 font-semibold text-slate-600">Password requirements</p>
+              {{ password_form.new_password1.help_text }}
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end border-t border-slate-100 pt-5">
+            <button type="submit" name="change_password" value="1" class="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/10 transition hover:bg-brand-700">
+              <i data-lucide="key-round" class="h-4 w-4"></i>Update password
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="space-y-6">
+      <!-- Account card -->
+      <section class="overflow-hidden rounded-2xl bg-navy-900 text-white shadow-card">
+        <div class="relative p-5">
+          <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-brand-600/20 blur-2xl"></div>
+          <div class="flex items-center gap-3">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-mint-500 text-sm font-bold">{{ user.username|slice:":2"|upper }}</div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold">{{ user.get_full_name|default:user.username }}</p>
+              <p class="truncate text-[11px] text-slate-400">@{{ user.username }}</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+            {% if user.is_superuser %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold text-slate-200"><i data-lucide="shield" class="h-3 w-3 text-mint-500"></i>System administrator</span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold text-slate-200"><i data-lucide="user-check" class="h-3 w-3 text-brand-500"></i>Land records officer</span>
+            {% endif %}
+          </div>
+          <dl class="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-[11px]">
+            <div class="flex items-center justify-between"><dt class="text-slate-400">Joined</dt><dd class="font-medium text-slate-200">{{ user.date_joined|date:"j M Y" }}</dd></div>
+            <div class="flex items-center justify-between"><dt class="text-slate-400">Last login</dt><dd class="font-medium text-slate-200">{{ user.last_login|date:"j M Y, H:i"|default:"—" }}</dd></div>
+            <div class="flex items-center justify-between"><dt class="text-slate-400">Email</dt><dd class="max-w-[160px] truncate font-medium text-slate-200">{{ user.email|default:"Not set" }}</dd></div>
+          </dl>
+          <form method="post" action="{% url 'logout' %}" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
+              <i data-lucide="log-out" class="h-3.5 w-3.5"></i>Sign out of GeoSync
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Workspace -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-800">Workspace summary</h2>
+          <i data-lucide="building-2" class="h-4 w-4 text-slate-400"></i>
+        </div>
+        <dl class="mt-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+            <dt class="flex items-center gap-2 text-slate-500"><i data-lucide="landmark" class="h-3.5 w-3.5"></i>Land parcels</dt>
+            <dd class="font-semibold text-slate-800">{{ total_parcels }}</dd>
+          </div>
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+            <dt class="flex items-center gap-2 text-slate-500"><i data-lucide="database" class="h-3.5 w-3.5"></i>Data sources</dt>
+            <dd class="font-semibold text-slate-800">{{ total_sources }}</dd>
+          </div>
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+            <dt class="flex items-center gap-2 text-slate-500"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>Quality score</dt>
+            <dd class="font-semibold text-slate-800">{{ quality.score }}/100</dd>
+          </div>
+        </dl>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <a href="{% url 'reports' %}" class="rounded-lg border border-slate-200 px-2.5 py-2 text-center text-[10px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">View reports</a>
+          <a href="{% url 'harmonization' %}" class="rounded-lg border border-slate-200 px-2.5 py-2 text-center text-[10px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">Quality scan</a>
+        </div>
+      </section>
+
+      <!-- System info -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cpu" class="h-4 w-4 text-slate-400"></i>
+          <h2 class="text-sm font-semibold text-slate-800">System information</h2>
+        </div>
+        <dl class="mt-4 space-y-2.5 text-[11px]">
+          <div class="flex items-center justify-between"><dt class="text-slate-400">Application</dt><dd class="font-medium text-slate-600">GeoSync v1.0</dd></div>
+          <div class="flex items-center justify-between"><dt class="text-slate-400">Framework</dt><dd class="font-medium text-slate-600">Django {{ django_version }}</dd></div>
+          <div class="flex items-center justify-between"><dt class="text-slate-400">Database</dt><dd class="font-medium text-slate-600">SQLite</dd></div>
+          <div class="flex items-center justify-between"><dt class="text-slate-400">Maps</dt><dd class="font-medium text-slate-600">Leaflet + OSM</dd></div>
+          <div class="flex items-center justify-between"><dt class="text-slate-400">UI</dt><dd class="font-medium text-slate-600">Tailwind CSS</dd></div>
+        </dl>
+        <div class="mt-4 flex items-start gap-2 rounded-xl bg-mint-50 px-3 py-2.5">
+          <i data-lucide="shield-check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600"></i>
+          <p class="text-[10px] leading-4 text-mint-700">All pages require authentication. Session data is stored securely in the local database.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

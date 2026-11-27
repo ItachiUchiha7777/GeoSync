@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block eyebrow %}Integration{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'harmonization' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+    <i data-lucide="sparkles" class="h-4 w-4 text-slate-500"></i>Check harmonization
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i data-lucide="database" class="h-5 w-5"></i></span>
+        <div>
+          <p class="text-2xl font-bold tracking-tight text-slate-900">{{ source_total }}</p>
+          <p class="text-[11px] font-medium text-slate-500">Connected data sources</p>
+        </div>
+      </div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="file-check-2" class="h-5 w-5"></i></span>
+        <div>
+          <p class="text-2xl font-bold tracking-tight text-slate-900">{{ imported_total }}</p>
+          <p class="text-[11px] font-medium text-slate-500">Records imported via CSV</p>
+        </div>
+      </div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i data-lucide="file-warning" class="h-5 w-5"></i></span>
+        <div>
+          <p class="text-2xl font-bold tracking-tight text-slate-900">{{ skipped_total }}</p>
+          <p class="text-[11px] font-medium text-slate-500">Rows skipped by validation</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <!-- Upload -->
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-card xl:col-span-2">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><i data-lucide="upload-cloud" class="h-4 w-4"></i></span>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Upload a CSV dataset</h2>
+          <p class="text-[11px] text-slate-400">Rows are validated and imported immediately after upload</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="p-5">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Dataset name <span class="text-rose-500">*</span></label>
+            {{ form.name }}
+            {% if form.name.errors %}{% for error in form.name.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.source_type.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Source type <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              {{ form.source_type }}
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            </div>
+            {% if form.source_type.errors %}{% for error in form.source_type.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+          </div>
+          <div class="sm:col-span-2">
+            <label for="{{ form.description.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}{% for error in form.description.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+          </div>
+          <div class="sm:col-span-2">
+            <label for="{{ form.uploaded_file.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">CSV file <span class="text-rose-500">*</span></label>
+            {{ form.uploaded_file }}
+            {% if form.uploaded_file.errors %}{% for error in form.uploaded_file.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ error }}</p>{% endfor %}{% endif %}
+            <p class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400"><i data-lucide="info" class="h-3.5 w-3.5"></i>Maximum 5 MB. UTF-8 CSV files work best.</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <a href="{% static 'sample_data/sample_land_parcels.csv' %}" download class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-600 transition hover:text-brand-700">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>Download sample CSV
+          </a>
+          <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/10 transition hover:bg-brand-700">
+            <i data-lucide="upload" class="h-4 w-4"></i>Validate &amp; import
+          </button>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Automatically validated on upload</p>
+          <div class="mt-3 grid gap-x-5 gap-y-2 text-[11px] text-slate-600 sm:grid-cols-2">
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Unique parcel IDs</p>
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Required column headers</p>
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Recognised land use types</p>
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Coordinate ranges</p>
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Positive numeric areas</p>
+            <p class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500"></i>Automatic quality scan</p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Format guide -->
+    <aside class="space-y-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-600"></i>
+          <h2 class="text-sm font-semibold text-slate-800">Expected CSV columns</h2>
+        </div>
+        <p class="mt-2 text-[11px] leading-5 text-slate-500">The header row must contain these columns. Column aliases such as <span class="font-mono">lat</span> and <span class="font-mono">lng</span> are also accepted.</p>
+        <ul class="mt-3 space-y-1.5 text-[11px]">
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">parcel_id</span><span class="text-rose-500">required</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">owner_name</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">address</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">area</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">land_use</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">survey_number</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">latitude</span><span class="text-slate-400">optional</span></li>
+          <li class="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"><span class="font-mono text-slate-700">longitude</span><span class="text-slate-400">optional</span></li>
+        </ul>
+        <p class="mt-3 text-[10px] leading-4 text-slate-400">Rows with duplicate IDs or invalid values are skipped and written to the import log.</p>
+      </section>
+
+      <section class="rounded-2xl bg-navy-900 p-5 text-white shadow-card">
+        <div class="flex items-center gap-2">
+          <i data-lucide="workflow" class="h-4 w-4 text-mint-500"></i>
+          <h2 class="text-sm font-semibold">Integration pipeline</h2>
+        </div>
+        <ol class="mt-4 space-y-3">
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-white">1</span>
+            <div><p class="text-xs font-semibold text-slate-200">Upload</p><p class="text-[11px] leading-4 text-slate-500">Attach a department CSV file.</p></div>
+          </li>
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-white">2</span>
+            <div><p class="text-xs font-semibold text-slate-200">Validate</p><p class="text-[11px] leading-4 text-slate-500">Headers, values and duplicates are checked.</p></div>
+          </li>
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-500/20 text-[10px] font-bold text-mint-500">3</span>
+            <div><p class="text-xs font-semibold text-slate-200">Harmonize</p><p class="text-[11px] leading-4 text-slate-500">Imported parcels join the unified registry and quality scan.</p></div>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Sources table -->
+  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-800">Integrated data sources</h2>
+        <p class="mt-0.5 text-[11px] text-slate-400">Upload history, validation results and import logs</p>
+      </div>
+      <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">{{ source_total }} source{{ source_total|pluralize }}</span>
+    </div>
+
+    {% if sources %}
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[820px] text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-100 bg-slate-50/60 text-[10px] uppercase tracking-wider text-slate-400">
+              <th class="px-5 py-3 font-semibold">Dataset</th>
+              <th class="px-5 py-3 font-semibold">Type</th>
+              <th class="px-5 py-3 font-semibold">Uploaded</th>
+              <th class="px-5 py-3 font-semibold">Import result</th>
+              <th class="px-5 py-3 font-semibold">Status</th>
+              <th class="px-5 py-3 text-right font-semibold">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for source in sources %}
+              <tr class="group transition hover:bg-slate-50/70">
+                <td class="px-5 py-4">
+                  <div class="flex items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                      <i data-lucide="{% if source.source_type == 'municipal' %}building-2{% elif source.source_type == 'satellite' %}satellite{% elif source.source_type == 'survey' %}ruler{% elif source.source_type == 'gis' %}map{% else %}file-spreadsheet{% endif %}" class="h-4 w-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="truncate text-[13px] font-semibold text-slate-800">{{ source.name }}</p>
+                      <p class="mt-0.5 max-w-[280px] truncate text-[11px] text-slate-400">{{ source.description|default:"No description" }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-600">{{ source.type_label }}</td>
+                <td class="whitespace-nowrap px-5 py-4">
+                  <p class="text-xs text-slate-600">{{ source.uploaded_at|date:"j M Y" }}</p>
+                  <p class="text-[10px] text-slate-400">{{ source.uploaded_at|date:"H:i" }}</p>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4">
+                  <div class="flex items-center gap-3 text-[11px]">
+                    <span class="font-semibold text-emerald-600">+{{ source.records_imported }}</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="font-medium text-slate-500">{{ source.records_skipped }} skipped</span>
+                  </div>
+                  <p class="mt-0.5 text-[10px] text-slate-400">{{ source.parcel_count }} linked parcel{{ source.parcel_count|pluralize }}</p>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4">
+                  {% if source.status == 'processed' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Processed</span>
+                  {% elif source.status == 'failed' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/10"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Failed</span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/10"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Processing</span>
+                  {% endif %}
+                </td>
+                <td class="px-5 py-4">
+                  <div class="flex items-center justify-end gap-1">
+                    {% if source.uploaded_file %}
+                      <a href="{{ source.uploaded_file.url }}" target="_blank" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" title="Open uploaded file">
+                        <i data-lucide="file-down" class="h-4 w-4"></i>
+                      </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'data_source_delete' source.pk %}" onsubmit="return confirm('Remove data source {{ source.name|escapejs }}? Imported parcels will remain in the registry.');">
+                      {% csrf_token %}
+                      <button type="submit" class="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Remove data source">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% if source.notes %}
+                <tr class="bg-slate-50/50">
+                  <td colspan="6" class="px-5 pb-3 pt-0">
+                    <details class="group/log">
+                      <summary class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700">
+                        <i data-lucide="list-checks" class="h-3.5 w-3.5"></i>
+                        View import log
+                        <i data-lucide="chevron-down" class="h-3 w-3 transition group-open/log:rotate-180"></i>
+                      </summary>
+                      <pre class="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-3 font-mono text-[10px] leading-5 text-slate-500">{{ source.notes }}</pre>
+                    </details>
+                  </td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i data-lucide="database-zap" class="h-7 w-7"></i></div>
+        <p class="mt-4 text-sm font-semibold text-slate-700">No data sources connected</p>
+        <p class="mt-1 max-w-sm text-xs leading-5 text-slate-500">Upload a CSV file above to integrate your first municipal, survey or GIS dataset.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

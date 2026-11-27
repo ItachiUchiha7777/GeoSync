@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block eyebrow %}Overview{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'parcel_create' %}" class="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/10 transition hover:bg-brand-700">
+    <i data-lucide="plus" class="h-4 w-4"></i>Add parcel
+  </a>
+  <a href="{% url 'data_sources' %}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+    <i data-lucide="upload" class="h-4 w-4 text-slate-500"></i>Upload dataset
+  </a>
+{% endblock %}
+
+{% block content %}
+  <!-- Greeting strip -->
+  <div class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-600/10">
+        <i data-lucide="sun" class="h-5 w-5"></i>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-slate-800">Good to see you, {{ user.first_name|default:user.username }}.</p>
+        <p class="text-xs text-slate-500">{{ today|date:"l, j F Y" }} · Pune urban land registry</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>System operational
+      </span>
+      <a href="{% url 'harmonization' %}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+        Quality score {{ quality.score }}%
+        <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+      <div class="flex items-start justify-between">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-600/10">
+          <i data-lucide="landmark" class="h-5 w-5"></i>
+        </div>
+        <span class="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">All records</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ total }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Total Land Parcels</p>
+      <p class="mt-2 text-[11px] text-slate-400">Registered across {{ source_count }} integrated data source{{ source_count|pluralize }}</p>
+    </div>
+
+    <div class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift" style="animation-delay:60ms">
+      <div class="flex items-start justify-between">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/10">
+          <i data-lucide="badge-check" class="h-5 w-5"></i>
+        </div>
+        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{{ verified_pct }}%</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ verified }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Verified Land Records</p>
+      <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+        <div class="h-full rounded-full bg-emerald-500 transition-all" style="width: {{ verified_pct }}%"></div>
+      </div>
+    </div>
+
+    <div class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift" style="animation-delay:120ms">
+      <div class="flex items-start justify-between">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/10">
+          <i data-lucide="clock-3" class="h-5 w-5"></i>
+        </div>
+        <a href="{% url 'parcel_list' %}?status=pending" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-100">Review <i data-lucide="arrow-right" class="h-3 w-3"></i></a>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ pending }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Pending Verification</p>
+      <p class="mt-2 text-[11px] text-slate-400">{{ rejected }} record{{ rejected|pluralize }} rejected · awaiting field review</p>
+    </div>
+
+    <div class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift" style="animation-delay:180ms">
+      <div class="flex items-start justify-between">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-600/10">
+          <i data-lucide="database" class="h-5 w-5"></i>
+        </div>
+        <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-[10px] font-semibold text-violet-700">Connected</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ source_count }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Data Sources Integrated</p>
+      <p class="mt-2 text-[11px] text-slate-400">Municipal, satellite, survey and GIS datasets</p>
+    </div>
+  </div>
+
+  <!-- Map + actions/quality -->
+  <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <section class="animate-fade-up flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card xl:col-span-2">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+            <i data-lucide="map" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-slate-800">Parcel map preview</h2>
+            <p class="text-[11px] text-slate-400">{{ map_records|length }} mapped parcel{{ map_records|length|pluralize }} · OpenStreetMap</p>
+          </div>
+        </div>
+        <a href="{% url 'map' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+          Open full map <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+        </a>
+      </div>
+      <div class="relative min-h-[342px] flex-1">
+        <div id="dashboard-map" class="h-full min-h-[342px] w-full bg-slate-100"></div>
+        {% if not map_records %}
+          <div class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50/90 text-center">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
+              <i data-lucide="map-pin-off" class="h-6 w-6"></i>
+            </div>
+            <p class="mt-3 text-sm font-semibold text-slate-700">No mapped parcels yet</p>
+            <p class="mt-1 text-xs text-slate-500">Add coordinates to a land record to see it here.</p>
+          </div>
+        {% endif %}
+        <div class="pointer-events-none absolute bottom-4 left-4 z-[400] flex flex-wrap gap-2">
+          <span class="map-chip"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Verified</span>
+          <span class="map-chip"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Pending</span>
+          <span class="map-chip"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Rejected</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="space-y-6">
+      <!-- Quick actions -->
+      <section class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card" style="animation-delay:80ms">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-800">Quick actions</h2>
+          <i data-lucide="zap" class="h-4 w-4 text-amber-500"></i>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <a href="{% url 'parcel_create' %}" class="group rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-brand-200 hover:bg-brand-50/60">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm"><i data-lucide="plus" class="h-4 w-4"></i></span>
+            <p class="mt-2.5 text-xs font-semibold text-slate-700 group-hover:text-brand-700">Add parcel</p>
+          </a>
+          <a href="{% url 'data_sources' %}" class="group rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-violet-200 hover:bg-violet-50/60">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-violet-600 shadow-sm"><i data-lucide="upload" class="h-4 w-4"></i></span>
+            <p class="mt-2.5 text-xs font-semibold text-slate-700 group-hover:text-violet-700">Upload CSV</p>
+          </a>
+          <a href="{% url 'map' %}" class="group rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-emerald-200 hover:bg-emerald-50/60">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-sm"><i data-lucide="map" class="h-4 w-4"></i></span>
+            <p class="mt-2.5 text-xs font-semibold text-slate-700 group-hover:text-emerald-700">Explore map</p>
+          </a>
+          <a href="{% url 'harmonization' %}" class="group rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-amber-200 hover:bg-amber-50/60">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-amber-600 shadow-sm"><i data-lucide="sparkles" class="h-4 w-4"></i></span>
+            <p class="mt-2.5 text-xs font-semibold text-slate-700 group-hover:text-amber-700">Harmonize</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Data quality -->
+      <section class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card" style="animation-delay:140ms">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-800">Data quality</h2>
+          <a href="{% url 'harmonization' %}" class="text-[11px] font-semibold text-brand-600 transition hover:text-brand-700">Details →</a>
+        </div>
+        <div class="mt-4 flex items-center gap-4">
+          <div class="relative h-[88px] w-[88px] shrink-0 rounded-full"
+               style="background: conic-gradient({% if quality.score_color == 'emerald' %}#10b981{% elif quality.score_color == 'blue' %}#3b82f6{% elif quality.score_color == 'amber' %}#f59e0b{% else %}#f43f5e{% endif %} {{ quality.score }}%, #e2e8f0 0);">
+            <div class="absolute inset-[7px] flex flex-col items-center justify-center rounded-full bg-white">
+              <span class="text-xl font-bold leading-none text-slate-900">{{ quality.score }}</span>
+              <span class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400">score</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-800">{{ quality.score_label }}</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">{{ quality.clean_count }} of {{ quality.total }} records pass every check.</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">{{ quality.issue_counts.missing_fields }} missing</span>
+              <span class="rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">{{ quality.issue_counts.duplicate_ids }} duplicate</span>
+              <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">{{ quality.flagged_count }} flagged</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2">
+          <div>
+            <div class="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-500"><span>Completeness</span><span>{{ quality.completeness }}%</span></div>
+            <div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-brand-500" style="width: {{ quality.completeness }}%"></div></div>
+          </div>
+          <div>
+            <div class="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-500"><span>Clean records</span><span>{% if quality.total %}{{ quality.clean_count }} / {{ quality.total }}{% else %}0 / 0{% endif %}</span></div>
+            <div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-mint-500" style="width: {% if quality.total %}{% widthratio quality.clean_count quality.total 100 %}{% else %}0{% endif %}%"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Recent records + activity -->
+  <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <section class="animate-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card xl:col-span-2">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Recent land record updates</h2>
+          <p class="mt-0.5 text-[11px] text-slate-400">The latest changes across your registry</p>
+        </div>
+        <a href="{% url 'parcel_list' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+          All records <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+        </a>
+      </div>
+      {% if recent %}
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-100 bg-slate-50/60 text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="px-5 py-3 font-semibold">Parcel</th>
+                <th class="px-5 py-3 font-semibold">Owner</th>
+                <th class="hidden px-5 py-3 font-semibold sm:table-cell">Land use</th>
+                <th class="px-5 py-3 font-semibold">Status</th>
+                <th class="hidden px-5 py-3 font-semibold lg:table-cell">Updated</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for parcel in recent %}
+                <tr class="group transition hover:bg-slate-50/80">
+                  <td class="px-5 py-3.5">
+                    <a href="{% url 'parcel_detail' parcel.pk %}" class="font-semibold text-slate-800 transition group-hover:text-brand-700">{{ parcel.parcel_id }}</a>
+                    <p class="text-[11px] text-slate-400">Survey {{ parcel.survey_number|default:"—" }}</p>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <p class="text-[13px] font-medium text-slate-700">{{ parcel.owner_name|default:"Not recorded" }}</p>
+                    <p class="max-w-[190px] truncate text-[11px] text-slate-400">{{ parcel.address|default:"No address" }}</p>
+                  </td>
+                  <td class="hidden px-5 py-3.5 sm:table-cell">
+                    {% include 'core/partials/land_use_badge.html' with key=parcel.land_use label=parcel.land_use_label %}
+                  </td>
+                  <td class="px-5 py-3.5">
+                    {% include 'core/partials/status_badge.html' with status=parcel.verification_status label=parcel.status_label %}
+                  </td>
+                  <td class="hidden whitespace-nowrap px-5 py-3.5 text-xs text-slate-500 lg:table-cell">{{ parcel.updated_at|date:"j M, H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><i data-lucide="inbox" class="h-6 w-6"></i></div>
+          <p class="mt-3 text-sm font-semibold text-slate-700">No land records yet</p>
+          <p class="mt-1 text-xs text-slate-500">Add your first parcel to get started.</p>
+          <a href="{% url 'parcel_create' %}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-700"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Add parcel</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="animate-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Integration activity</h2>
+          <p class="mt-0.5 text-[11px] text-slate-400">Latest dataset uploads</p>
+        </div>
+        <a href="{% url 'data_sources' %}" class="text-[11px] font-semibold text-brand-600 transition hover:text-brand-700">View all</a>
+      </div>
+
+      {% if activity %}
+        <ol class="relative mt-5 space-y-4 before:absolute before:bottom-3 before:left-[15px] before:top-2 before:w-px before:bg-slate-100">
+          {% for source in activity %}
+            <li class="relative flex gap-3">
+              <span class="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm">
+                <i data-lucide="{% if source.source_type == 'municipal' %}building-2{% elif source.source_type == 'satellite' %}satellite{% elif source.source_type == 'survey' %}ruler{% elif source.source_type == 'gis' %}map{% else %}file-spreadsheet{% endif %}" class="h-3.5 w-3.5"></i>
+              </span>
+              <div class="min-w-0 flex-1 pb-1">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="truncate text-xs font-semibold text-slate-700">{{ source.name }}</p>
+                  <span class="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full {% if source.status == 'processed' %}bg-emerald-500{% elif source.status == 'failed' %}bg-rose-500{% else %}bg-amber-500{% endif %}"></span>
+                </div>
+                <p class="mt-0.5 text-[11px] text-slate-400">{{ source.type_label }} · {{ source.uploaded_at|date:"j M" }}</p>
+                <p class="mt-1 text-[11px] text-slate-500">
+                  <span class="font-semibold text-slate-700">{{ source.records_imported }}</span> imported
+                  {% if source.records_skipped %}<span class="text-slate-300">·</span> {{ source.records_skipped }} skipped{% endif %}
+                </p>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <div class="mt-6 flex flex-col items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+          <i data-lucide="database-zap" class="h-6 w-6 text-slate-300"></i>
+          <p class="mt-2 text-xs font-semibold text-slate-600">No sources connected</p>
+          <a href="{% url 'data_sources' %}" class="mt-1 text-[11px] font-semibold text-brand-600">Upload your first dataset →</a>
+        </div>
+      {% endif %}
+
+      <div class="mt-5 rounded-xl bg-navy-900 p-4 text-white">
+        <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-300">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-mint-500"></i>Harmonization insight
+        </div>
+        <p class="mt-2 text-xs leading-5 text-slate-400">
+          {% if quality.flagged_count %}
+            {{ quality.flagged_count }} record{{ quality.flagged_count|pluralize }} need attention. Resolve missing fields and duplicate IDs to raise the quality score.
+          {% else %}
+            All records pass the current harmonization checks. Your registry is in great shape.
+          {% endif %}
+        </p>
+        <a href="{% url 'harmonization' %}" class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white transition hover:text-mint-500">
+          Open harmonization <i data-lucide="arrow-right" class="h-3 w-3"></i>
+        </a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+  {{ map_records|json_script:"dashboard-map-records" }}
+  {{ map_center|json_script:"dashboard-map-center" }}
+  <script>
+    (function () {
+      const records = JSON.parse(document.getElementById('dashboard-map-records').textContent);
+      const center = JSON.parse(document.getElementById('dashboard-map-center').textContent);
+      const map = L.map('dashboard-map', {
+        zoomControl: true,
+        scrollWheelZoom: false,
+        attributionControl: true,
+      }).setView(center, 13);
+
+      L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+
+      const bounds = [];
+      records.forEach(function (record) {
+        const color = GeoSync.statusColor(record.status_key);
+        const icon = L.divIcon({
+          className: 'geo-marker',
+          html: GeoSync.buildPin(color),
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -16],
+        });
+        const marker = L.marker([record.lat, record.lng], { icon: icon })
+          .addTo(map)
+          .bindPopup(GeoSync.popupHtml(record));
+        bounds.push([record.lat, record.lng]);
+      });
+
+      if (bounds.length) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+      }
+      setTimeout(function () { map.invalidateSize(); }, 250);
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () { map.invalidateSize(); })
+          .observe(document.getElementById('dashboard-map'));
+      }
+    })();
+  </script>
+{% endblock %}

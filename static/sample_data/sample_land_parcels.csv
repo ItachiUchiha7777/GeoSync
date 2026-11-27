@@ -1,0 +1,9 @@
+parcel_id,owner_name,address,area,land_use,survey_number,latitude,longitude,verification_status
+P-2001,Aarav Deshmukh,14 Lotus Residency Baner Road Pune 411045,420.50,Residential,SN-501/2,18.559000,73.780000,verified
+P-2002,Meera Kulkarni,Shop 8 Sunrise Plaza FC Road Pune 411004,85.00,Commercial,SN-118/1,18.523600,73.841500,pending
+P-2003,Rohan Patil,Plot 22 Bhosari Industrial Estate Pune 411026,1250.75,Industrial,SN-903/4,18.629800,73.847200,verified
+P-2004,Sunita Jadhav,Gat 45 Wagholi Agricultural Zone Pune 412207,5600.00,Agricultural,SN-77/2,18.579300,73.978700,pending
+P-2005,Imran Shaikh,7 Rose Villa Koregaon Park Pune 411001,310.00,Residential,SN-230/5,18.536200,73.894100,verified
+P-2006,Priya Nair,Office 301 Cyber Heights Hinjawadi Pune 411057,640.25,Commercial,SN-612/3,18.591300,73.738900,verified
+P-2001,Duplicate Owner,This row demonstrates duplicate detection,100.00,Residential,SN-501/2,18.559100,73.780100,pending
+P-2007,Invalid Land Use,This row demonstrates row validation,150.00,Park,SN-808/1,18.510000,73.860000,pending

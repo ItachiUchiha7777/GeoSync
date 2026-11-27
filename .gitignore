@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+
+# Node / Tailwind build
+node_modules/
+npm-debug.log*
+*.py[cod]
+*.sqlite3
+db.sqlite3
+*.log
+
+# Django
+media/
+staticfiles/
+.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

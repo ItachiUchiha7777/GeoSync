@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · GeoSync</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="h-full font-sans text-slate-800 antialiased">
+  <div class="flex min-h-full">
+
+    <!-- Brand panel -->
+    <section class="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-navy-900 p-12 text-white lg:flex xl:p-16">
+      <div class="pointer-events-none absolute inset-0 opacity-[0.55]" style="background-image: linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px); background-size: 44px 44px;"></div>
+      <div class="pointer-events-none absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-brand-600/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-mint-500/10 blur-3xl"></div>
+
+      <div class="relative flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-mint-500 shadow-lg shadow-brand-500/30">
+          <i data-lucide="layers" class="h-5 w-5"></i>
+        </div>
+        <div class="leading-tight">
+          <p class="text-lg font-bold tracking-tight">GeoSync</p>
+          <p class="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">Urban Land Intelligence</p>
+        </div>
+      </div>
+
+      <div class="relative max-w-lg">
+        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-slate-300 backdrop-blur">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint-500 opacity-75"></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-mint-500"></span>
+          </span>
+          Multi-source harmonization engine online
+        </div>
+        <h1 class="text-4xl font-bold leading-[1.15] tracking-tight xl:text-[42px]">
+          Every parcel.<br>Every source.<br>
+          <span class="bg-gradient-to-r from-brand-500 to-mint-500 bg-clip-text text-transparent">One trusted record.</span>
+        </h1>
+        <p class="mt-5 max-w-md text-sm leading-7 text-slate-400">
+          Integrate municipal, survey, satellite and GIS datasets into a single,
+          harmonized view of your city’s land records.
+        </p>
+
+        <div class="mt-9 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-brand-500 ring-1 ring-white/10">
+              <i data-lucide="git-merge" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-200">Automated integration</p>
+              <p class="mt-0.5 text-xs leading-5 text-slate-500">Upload CSV datasets and import validated parcel records in seconds.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-mint-500 ring-1 ring-white/10">
+              <i data-lucide="sparkles" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-200">Intelligent harmonization</p>
+              <p class="mt-0.5 text-xs leading-5 text-slate-500">Detect duplicates, missing fields and invalid coordinates with a live quality score.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-amber-400 ring-1 ring-white/10">
+              <i data-lucide="map" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-200">Spatial clarity</p>
+              <p class="mt-0.5 text-xs leading-5 text-slate-500">Explore every parcel on an interactive OpenStreetMap canvas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative flex items-center gap-2 text-[11px] text-slate-500">
+        <i data-lucide="shield-check" class="h-3.5 w-3.5 text-mint-500"></i>
+        Secured with Django authentication
+        <span class="mx-1 text-slate-700">·</span>
+        Prototype v1.0
+      </div>
+    </section>
+
+    <!-- Sign-in panel -->
+    <section class="flex w-full flex-1 items-center justify-center px-5 py-12 sm:px-8">
+      <div class="w-full max-w-[420px]">
+        <div class="mb-9 flex items-center gap-3 lg:hidden">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-mint-500 text-white shadow-lg shadow-brand-500/25">
+            <i data-lucide="layers" class="h-5 w-5"></i>
+          </div>
+          <div class="leading-tight">
+            <p class="text-lg font-bold tracking-tight text-slate-900">GeoSync</p>
+            <p class="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">Urban Land Intelligence</p>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-lift sm:p-9">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">Workspace access</p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
+          <p class="mt-1.5 text-sm text-slate-500">Sign in to manage your city’s land records.</p>
+
+          {% if form.non_field_errors %}
+            <div class="mt-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
+              <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600"></i>
+              <p class="text-sm leading-6 text-rose-700">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+              </p>
+            </div>
+          {% endif %}
+
+          <form method="post" class="mt-6 space-y-5">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+            <div>
+              <label for="{{ form.username.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Username</label>
+              <div class="relative">
+                <i data-lucide="user-round" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                       value="{{ form.username.value|default:'' }}" required autofocus
+                       autocomplete="username" placeholder="Enter your username"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-3 pl-10 pr-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10">
+              </div>
+              {% if form.username.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ form.username.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+              <label for="{{ form.password.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
+              <div class="relative">
+                <i data-lucide="lock-keyhole" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input type="password" name="{{ form.password.html_name }}" id="login-password" required
+                       autocomplete="current-password" placeholder="Enter your password"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-3 pl-10 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10">
+                <button type="button" id="toggle-password" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Show password">
+                  <i data-lucide="eye" class="h-4 w-4"></i>
+                </button>
+              </div>
+              {% if form.password.errors %}<p class="mt-1.5 text-xs text-rose-600">{{ form.password.errors.0 }}</p>{% endif %}
+            </div>
+
+            <button type="submit" class="group flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-navy-900/15 transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-500/25">
+              Sign in to workspace
+              <i data-lucide="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-0.5"></i>
+            </button>
+          </form>
+
+          <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Demo account</p>
+                <p class="mt-1 font-mono text-xs text-slate-700">admin&nbsp;&nbsp;/&nbsp;&nbsp;admin123</p>
+              </div>
+              <button type="button" id="fill-demo" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm transition hover:border-brand-300 hover:text-brand-700">
+                Autofill
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-6 text-center text-xs text-slate-400">
+          GeoSync · Automated geospatial data harmonization
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
+  <script>
+    lucide.createIcons();
+
+    document.getElementById('toggle-password')?.addEventListener('click', function () {
+      const input = document.getElementById('login-password');
+      const icon = this.querySelector('i');
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      icon.setAttribute('data-lucide', showing ? 'eye' : 'eye-off');
+      lucide.createIcons();
+    });
+
+    document.getElementById('fill-demo')?.addEventListener('click', function () {
+      document.querySelector('input[name="username"]').value = 'admin';
+      document.getElementById('login-password').value = 'admin123';
+    });
+  </script>
+</body>
+</html>

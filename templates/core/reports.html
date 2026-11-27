@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block eyebrow %}Analytics{% endblock %}
+
+{% block page_actions %}
+  <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+    <i data-lucide="printer" class="h-4 w-4 text-slate-500"></i>Print report
+  </button>
+  <a href="{% url 'harmonization' %}" class="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-navy-900/10 transition hover:bg-brand-700">
+    <i data-lucide="sparkles" class="h-4 w-4"></i>Quality details
+  </a>
+{% endblock %}
+
+{% block content %}
+  <!-- Stats -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-start justify-between">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><i data-lucide="landmark" class="h-5 w-5"></i></span>
+        <span class="rounded-full bg-slate-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Registry</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ total }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Total registered parcels</p>
+      <p class="mt-2 text-[11px] text-slate-400">Across {{ sources|length }} integrated data source{{ sources|length|pluralize }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-start justify-between">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i data-lucide="ruler" class="h-5 w-5"></i></span>
+        <span class="rounded-full bg-violet-50 px-2 py-1 text-[10px] font-semibold text-violet-700">Area</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ total_area|floatformat:2 }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Total registered area (m²)</p>
+      <p class="mt-2 text-[11px] text-slate-400">Sum of all recorded parcel areas</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-start justify-between">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="badge-check" class="h-5 w-5"></i></span>
+        <span class="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{% if total %}{% widthratio verified total 100 %}%{% else %}0%{% endif %}</span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ verified }}</p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Verified land records</p>
+      <p class="mt-2 text-[11px] text-slate-400">{{ pending }} pending · {{ rejected }} rejected</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-start justify-between">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i data-lucide="shield-check" class="h-5 w-5"></i></span>
+        <span class="rounded-full px-2 py-1 text-[10px] font-semibold
+          {% if quality.score_color == 'emerald' %}bg-emerald-50 text-emerald-700{% elif quality.score_color == 'blue' %}bg-blue-50 text-blue-700{% elif quality.score_color == 'amber' %}bg-amber-50 text-amber-700{% else %}bg-rose-50 text-rose-700{% endif %}">
+          {{ quality.score_label }}
+        </span>
+      </div>
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">{{ quality.score }}<span class="text-base font-medium text-slate-400">/100</span></p>
+      <p class="mt-1 text-sm font-medium text-slate-600">Overall data quality</p>
+      <p class="mt-2 text-[11px] text-slate-400">{{ quality.flagged_count }} flagged · {{ quality.clean_count }} clean</p>
+    </div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card xl:col-span-2">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Registrations over time</h2>
+          <p class="mt-0.5 text-[11px] text-slate-400">New land records added per month</p>
+        </div>
+        <span class="rounded-lg bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-500">Last 6 months</span>
+      </div>
+      <div class="relative mt-4 h-[280px]">
+        {% if total %}
+          <canvas id="monthlyChart"></canvas>
+        {% else %}
+          <div class="flex h-full flex-col items-center justify-center text-center"><i data-lucide="chart-no-axes-column" class="h-7 w-7 text-slate-300"></i><p class="mt-2 text-xs text-slate-400">No registration data yet</p></div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-800">Verification status</h2>
+        <p class="mt-0.5 text-[11px] text-slate-400">Verified versus pending and rejected</p>
+      </div>
+      <div class="relative mt-4 h-[280px]">
+        {% if total %}
+          <canvas id="verificationChart"></canvas>
+        {% else %}
+          <div class="flex h-full flex-col items-center justify-center text-center"><i data-lucide="pie-chart" class="h-7 w-7 text-slate-300"></i><p class="mt-2 text-xs text-slate-400">No records to summarise</p></div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-800">Land use distribution</h2>
+        <p class="mt-0.5 text-[11px] text-slate-400">Parcels by classification</p>
+      </div>
+      <div class="relative mt-4 h-[260px]">
+        {% if total %}
+          <canvas id="landUseChart"></canvas>
+        {% else %}
+          <div class="flex h-full flex-col items-center justify-center text-center"><i data-lucide="chart-pie" class="h-7 w-7 text-slate-300"></i><p class="mt-2 text-xs text-slate-400">No land use data</p></div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-card">
+      <div class="border-b border-slate-100 px-5 py-4">
+        <h2 class="text-sm font-semibold text-slate-800">Land use breakdown</h2>
+        <p class="mt-0.5 text-[11px] text-slate-400">Counts, share and recorded area</p>
+      </div>
+      <div class="divide-y divide-slate-100">
+        {% for item in distribution %}
+          <div class="flex items-center gap-3 px-5 py-3">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ item.color }}"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-slate-700">{{ item.label }}</p>
+              <p class="text-[10px] text-slate-400">{{ item.area|floatformat:2 }} m² recorded</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-semibold text-slate-800">{{ item.count }}</p>
+              <p class="text-[10px] text-slate-400">{{ item.percentage }}%</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Data quality statistics</h2>
+          <p class="mt-0.5 text-[11px] text-slate-400">Harmonization engine results</p>
+        </div>
+        <a href="{% url 'harmonization' %}" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700">Open →</a>
+      </div>
+
+      <div class="mt-4 flex items-center gap-4">
+        <div class="relative h-20 w-20 shrink-0 rounded-full"
+             style="background: conic-gradient({% if quality.score_color == 'emerald' %}#10b981{% elif quality.score_color == 'blue' %}#3b82f6{% elif quality.score_color == 'amber' %}#f59e0b{% else %}#f43f5e{% endif %} {{ quality.score }}%, #e2e8f0 0);">
+          <div class="absolute inset-[6px] flex flex-col items-center justify-center rounded-full bg-white">
+            <span class="text-lg font-bold leading-none text-slate-900">{{ quality.score }}</span>
+            <span class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400">score</span>
+          </div>
+        </div>
+        <div class="flex-1">
+          <p class="text-xs font-semibold text-slate-700">{{ quality.clean_count }} of {{ quality.total }} records clean</p>
+          <p class="mt-1 text-[11px] text-slate-400">{{ quality.completeness }}% field completeness</p>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-mint-500" style="width: {{ quality.completeness }}%"></div></div>
+        </div>
+      </div>
+
+      <dl class="mt-4 grid grid-cols-2 gap-2 text-[11px]">
+        <div class="rounded-lg bg-slate-50 px-2.5 py-2"><dt class="text-slate-400">Missing fields</dt><dd class="mt-0.5 font-semibold text-slate-700">{{ quality.issue_counts.missing_fields }}</dd></div>
+        <div class="rounded-lg bg-slate-50 px-2.5 py-2"><dt class="text-slate-400">Duplicate IDs</dt><dd class="mt-0.5 font-semibold text-slate-700">{{ quality.issue_counts.duplicate_ids }}</dd></div>
+        <div class="rounded-lg bg-slate-50 px-2.5 py-2"><dt class="text-slate-400">Missing coords</dt><dd class="mt-0.5 font-semibold text-slate-700">{{ quality.issue_counts.missing_coordinates }}</dd></div>
+        <div class="rounded-lg bg-slate-50 px-2.5 py-2"><dt class="text-slate-400">Invalid coords</dt><dd class="mt-0.5 font-semibold text-slate-700">{{ quality.issue_counts.invalid_coordinates }}</dd></div>
+        <div class="col-span-2 rounded-lg bg-slate-50 px-2.5 py-2"><dt class="text-slate-400">Inconsistent records</dt><dd class="mt-0.5 font-semibold text-slate-700">{{ quality.issue_counts.inconsistent_records }}</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- Source contributions -->
+  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-800">Data source contributions</h2>
+        <p class="mt-0.5 text-[11px] text-slate-400">How each integrated dataset feeds the registry</p>
+      </div>
+      <a href="{% url 'data_sources' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-700">
+        Manage sources <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+      </a>
+    </div>
+
+    {% if sources %}
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[720px] text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-100 bg-slate-50/60 text-[10px] uppercase tracking-wider text-slate-400">
+              <th class="px-5 py-3 font-semibold">Source</th>
+              <th class="px-5 py-3 font-semibold">Type</th>
+              <th class="px-5 py-3 font-semibold">Uploaded</th>
+              <th class="px-5 py-3 font-semibold">Records imported</th>
+              <th class="px-5 py-3 font-semibold">Linked parcels</th>
+              <th class="px-5 py-3 font-semibold">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for source in sources %}
+              <tr class="transition hover:bg-slate-50/70">
+                <td class="px-5 py-3.5">
+                  <p class="text-[13px] font-semibold text-slate-800">{{ source.name }}</p>
+                  <p class="max-w-[260px] truncate text-[11px] text-slate-400">{{ source.description|default:"No description" }}</p>
+                </td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-xs text-slate-600">{{ source.type_label }}</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-xs text-slate-500">{{ source.uploaded_at|date:"j M Y" }}</td>
+                <td class="px-5 py-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-700">{{ source.records_imported }}</span>
+                    <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                      <div class="h-full rounded-full bg-brand-500" style="width: {% if imported_max %}{% widthratio source.records_imported imported_max 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-5 py-3.5 text-xs font-medium text-slate-600">{{ source.parcel_count }}</td>
+                <td class="px-5 py-3.5">
+                  {% if source.status == 'processed' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Processed</span>
+                  {% elif source.status == 'failed' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Failed</span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Processing</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="px-6 py-10 text-center text-xs text-slate-500">No data sources have been integrated yet.</div>
+    {% endif %}
+  </section>
+
+  <p class="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+    <i data-lucide="info" class="h-3.5 w-3.5"></i>
+    Report generated on {% now "j F Y, H:i" %} · Figures reflect the live GeoSync registry.
+  </p>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/chart.js/chart.umd.min.js' %}"></script>
+  {{ chart_labels|json_script:"chart-labels" }}
+  {{ chart_values|json_script:"chart-values" }}
+  {{ chart_colors|json_script:"chart-colors" }}
+  {{ verification_labels|json_script:"verification-labels" }}
+  {{ verification_values|json_script:"verification-values" }}
+  {{ monthly_labels|json_script:"monthly-labels" }}
+  {{ monthly_values|json_script:"monthly-values" }}
+  <script>
+    (function () {
+      if (!window.Chart) return;
+
+      const labels = JSON.parse(document.getElementById('chart-labels').textContent);
+      const values = JSON.parse(document.getElementById('chart-values').textContent);
+      const colors = JSON.parse(document.getElementById('chart-colors').textContent);
+      const verificationLabels = JSON.parse(document.getElementById('verification-labels').textContent);
+      const verificationValues = JSON.parse(document.getElementById('verification-values').textContent);
+      const monthlyLabels = JSON.parse(document.getElementById('monthly-labels').textContent);
+      const monthlyValues = JSON.parse(document.getElementById('monthly-values').textContent);
+
+      Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
+      Chart.defaults.font.size = 11;
+      Chart.defaults.color = '#64748b';
+
+      const monthlyCanvas = document.getElementById('monthlyChart');
+      if (monthlyCanvas) {
+        new Chart(monthlyCanvas, {
+          type: 'bar',
+          data: {
+            labels: monthlyLabels,
+            datasets: [{
+              label: 'New records',
+              data: monthlyValues,
+              backgroundColor: '#2563eb',
+              hoverBackgroundColor: '#1d4ed8',
+              borderRadius: 7,
+              maxBarThickness: 42,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0a1220',
+                padding: 10,
+                cornerRadius: 10,
+                displayColors: false,
+                callbacks: { label: function (ctx) { return ctx.parsed.y + ' new record(s)'; } },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, border: { display: false } },
+              y: {
+                beginAtZero: true,
+                ticks: { precision: 0, stepSize: 1 },
+                grid: { color: '#f1f5f9' },
+                border: { display: false },
+              },
+            },
+          },
+        });
+      }
+
+      const verificationCanvas = document.getElementById('verificationChart');
+      if (verificationCanvas) {
+        new Chart(verificationCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: verificationLabels,
+            datasets: [{
+              data: verificationValues,
+              backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+              borderWidth: 3,
+              borderColor: '#ffffff',
+              hoverOffset: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7, padding: 16 },
+              },
+              tooltip: { backgroundColor: '#0a1220', padding: 10, cornerRadius: 10 },
+            },
+          },
+        });
+      }
+
+      const landUseCanvas = document.getElementById('landUseChart');
+      if (landUseCanvas) {
+        new Chart(landUseCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: labels,
+            datasets: [{
+              data: values,
+              backgroundColor: colors,
+              borderWidth: 3,
+              borderColor: '#ffffff',
+              hoverOffset: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7, padding: 12 },
+              },
+              tooltip: { backgroundColor: '#0a1220', padding: 10, cornerRadius: 10 },
+            },
+          },
+        });
+      }
+    })();
+  </script>
+{% endblock %}
