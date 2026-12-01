@@ -82,6 +82,9 @@
         </div>
         <div class="relative">
           <div id="parcel-map" class="h-[320px] w-full bg-slate-100"></div>
+          <div id="tile-notice" class="absolute bottom-2 left-2 right-2 hidden rounded-lg border border-amber-200 bg-amber-50/95 px-2.5 py-1.5 text-[10px] text-amber-800 shadow-sm">
+            Basemap tiles blocked (ad blocker/shields). Marker still shown.
+          </div>
           {% if not parcel.has_valid_coordinates %}
             <div class="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-slate-50 text-center">
               <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-rose-500 shadow-sm"><i data-lucide="{% if parcel.has_coordinates %}map-pin-x{% else %}map-pin-off{% endif %}" class="h-6 w-6"></i></div>
@@ -302,10 +305,28 @@
         const map = L.map('parcel-map', { scrollWheelZoom: false, zoomControl: true })
           .setView(center, 16);
 
-        L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const osmLayer = L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+          referrerPolicy: 'no-referrer-when-downgrade',
         }).addTo(map);
+        let osmFailed = false;
+        osmLayer.on('tileerror', function () {
+          if (osmFailed) return;
+          osmFailed = true;
+          map.removeLayer(osmLayer);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 20,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            detectRetina: true,
+          }).addTo(map);
+          const notice = document.getElementById('tile-notice');
+          if (notice) {
+            notice.textContent = 'OpenStreetMap tiles were blocked; using an alternative basemap.';
+            notice.classList.remove('hidden');
+          }
+        });
 
         const record = records[0];
         const icon = L.divIcon({

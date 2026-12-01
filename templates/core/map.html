@@ -54,7 +54,7 @@
           <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><i data-lucide="map" class="h-4 w-4"></i></span>
           <div>
             <h2 class="text-sm font-semibold text-slate-800">Urban parcel map</h2>
-            <p class="text-[11px] text-slate-400">Click any marker to inspect the land record</p>
+            <p class="text-[11px] text-slate-400">Click any marker to inspect the land record. Basemap by OpenStreetMap - if tiles are blank, disable ad blockers / Brave Shields for this site.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[10px] font-medium text-slate-500">
@@ -65,6 +65,9 @@
       </div>
       <div class="relative">
         <div id="gis-map" class="h-[600px] w-full bg-slate-100"></div>
+        <div id="tile-notice" class="absolute bottom-3 left-3 right-3 hidden rounded-lg border border-amber-200 bg-amber-50/95 px-3 py-2 text-[11px] text-amber-800 shadow-sm">
+          Basemap tiles could not load (often blocked by an ad blocker or browser shields). Parcel markers are still shown.
+        </div>
         {% if not map_records %}
           <div class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 text-center">
             <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm"><i data-lucide="map-pin-off" class="h-6 w-6"></i></div>
@@ -136,10 +139,28 @@
       const center = JSON.parse(document.getElementById('gis-map-center').textContent);
       const map = L.map('gis-map', { scrollWheelZoom: true, zoomControl: true }).setView(center, 13);
 
-      L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const osmLayer = L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+        referrerPolicy: 'no-referrer-when-downgrade',
       }).addTo(map);
+      let osmFailed = false;
+      osmLayer.on('tileerror', function () {
+        if (osmFailed) return;
+        osmFailed = true;
+        map.removeLayer(osmLayer);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 20,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: 'abcd',
+          detectRetina: true,
+        }).addTo(map);
+        const notice = document.getElementById('tile-notice');
+        if (notice) {
+          notice.textContent = 'OpenStreetMap tiles were blocked; using an alternative basemap.';
+          notice.classList.remove('hidden');
+        }
+      });
       L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
 
       const markers = {};
